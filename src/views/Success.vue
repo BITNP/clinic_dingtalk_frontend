@@ -59,5 +59,12 @@ function backHome(): void {
 </script>
 
 <style scoped>
-.summary { text-align: left; margin: 20px auto; max-width: 360px; padding: 12px; line-height: 1.8; background: #f7f7f7; }
+.summary {
+  text-align: left;
+  margin: 20px auto;
+  max-width: 360px;
+  padding: 12px;
+  line-height: 1.8;
+  background: #f7f7f7;
+}
 </style>

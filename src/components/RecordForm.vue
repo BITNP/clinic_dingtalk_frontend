@@ -6,10 +6,9 @@
         <div class="weui-cell__bd">校区</div><div class="weui-cell__ft">{{ selectedCampusName }}</div>
       </div>
       <SelectorCell
-        v-model="campus"
+        v-model="room"
         title="诊室"
-        :options="campusOptions"
-        placeholder="请选择诊室"
+        :options="roomOptions"
       />
       <p v-if="errors.campus || unavailableRoom" class="field-error">{{ errors.campus || '该诊室已不可预约，请重新选择' }}</p>
 
@@ -150,7 +149,7 @@ const props = withDefaults(
 const draft = defineModel<TicketDraft>({ required: true })
 const catalog = useCatalogStore()
 
-const campus = computed({
+const room = computed({
   get: () => draft.value.campus,
   set: (value: string) => {
     draft.value = { ...draft.value, campus: value }
@@ -199,23 +198,25 @@ const password = computed({
   }
 })
 
-const campusOptions = computed<SelectorOption[]>(() => {
-  const options: SelectorOption[] = catalog.rooms.filter((room) => !props.create || (room.campus_id === props.campusId && room.enabled &&
-    catalog.datesWithRoom.some((date) => date.room_id === room.id && date.dateOnly === appointmentTime.value && date.remaining > 0)))
-    .map((room) => ({ label: room.name, value: room.name }))
-  if (campus.value && !options.some((option) => option.value === campus.value)) {
-    options.unshift({ label: `${campus.value}${props.create ? '（已不可预约）' : ''}`, value: campus.value, disabled: props.create })
+const roomOptions = computed<SelectorOption[]>(() => {
+  const options: SelectorOption[] =
+    catalog.rooms
+      .filter((room) => !props.create || (room.campus_id === props.campusId && room.enabled &&
+        catalog.datesWithRoom.some((date) => date.room_id === room.id && date.dateOnly === appointmentTime.value && date.remaining > 0)))
+      .map((room) => ({ label: room.name, value: room.name }))
+  if (room.value && !options.some((option) => option.value === room.value)) {
+    options.unshift({ label: `${room.value}${props.create ? '（已不可预约）' : ''}`, value: room.value, disabled: props.create })
   }
   return options
 })
 
-const unavailableRoom = computed(() => props.create && !!campus.value && !catalog.datesWithRoom.some((date) =>
-  date.room?.name === campus.value && date.room.enabled && date.room.campus_id === props.campusId && date.dateOnly === appointmentTime.value && date.remaining > 0))
+const unavailableRoom = computed(() => props.create && !!room.value && !catalog.datesWithRoom.some((date) =>
+  date.room?.name === room.value && date.room.enabled && date.room.campus_id === props.campusId && date.dateOnly === appointmentTime.value && date.remaining > 0))
 
 const selectedCampusName = computed(() => catalog.campuses.find((item) => item.id === props.campusId)?.name ?? '')
 
 const availableDates = computed(() =>
-  availableDatesForCampus(catalog.datesWithRoom, campus.value)
+  availableDatesForCampus(catalog.datesWithRoom, room.value)
 )
 
 const availableDateSet = computed(
@@ -223,7 +224,7 @@ const availableDateSet = computed(
 )
 
 const selectedDate = computed(() =>
-  findServiceDate(catalog.datesWithRoom, campus.value, appointmentTime.value)
+  findServiceDate(catalog.datesWithRoom, room.value, appointmentTime.value)
 )
 
 function isDateDisabled(date: string): boolean {
@@ -246,5 +247,9 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.field-error { color: #b42318; padding: 2px 15px 8px; font-size: 0.875rem; }
+.field-error {
+  color: #b42318;
+  padding: 2px 15px 8px;
+  font-size: 0.875rem;
+}
 </style>

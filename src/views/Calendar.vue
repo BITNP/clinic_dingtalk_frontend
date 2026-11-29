@@ -17,13 +17,18 @@
       </div>
       <DatePreview v-for="date in selected?.services" :key="date.id" :date="date" />
     </template>
+
     <div style="margin: 10px">
       <p v-if="selectionError">{{ selectionError }}</p>
-      <VuxButton v-if="!tickets.workingLoaded && !tickets.workingLoading" @click="tickets.refreshWorking()">重试获取预约状态</VuxButton>
+      <VuxButton v-if="!tickets.workingLoaded && !tickets.workingLoading" @click="tickets.refreshWorking()">重试获取预约状态
+      </VuxButton>
+      <VuxButton v-if="selectionError" @click="next">重试</VuxButton>
+    </div>
+
+    <div style="position: fixed; bottom: 0; left: 0; right: 0; margin: 10px;">
       <VuxButton type="primary" :disabled="buttonDisabled" :loading="selecting" @click="next">
         {{ buttonText }}
       </VuxButton>
-      <VuxButton v-if="selectionError" @click="next">重试</VuxButton>
     </div>
   </div>
 </template>
@@ -101,6 +106,20 @@ onMounted(() => { void catalog.ensure() })
 </script>
 
 <style scoped>
-.campus-option { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 14px; border: 0; border-bottom: 1px solid #eee; background: white; text-align: left; }
-.campus-option.selected { color: #078640; background: #eaf8ef; }
+.campus-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-bottom: 1px solid #eee;
+  background: white;
+  text-align: left;
+}
+
+.campus-option.selected {
+  color: #078640;
+  background: #eaf8ef;
+}
 </style>

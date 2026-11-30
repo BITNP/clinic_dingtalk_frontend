@@ -32,7 +32,7 @@
 
     <br />
 
-    <div class="weui-panel weui-panel_access">
+    <div class="weui-panel weui-panel_access" v-show="buttonDisabled">
       <!-- <div class="weui-panel__hd">当前预约</div> -->
       <div class="home-message">
         <p v-if="tickets.workingLoading">正在加载预约…</p>
@@ -93,9 +93,6 @@
             <p>暂未查到预约，之前的请求仍可能处理中。请稍后再次查询。</p>
             <VuxButton @click="tickets.createUncertain = false">我已确认，重新预约</VuxButton>
           </template>
-        </template>
-        <template v-else>
-          <p>暂无预约</p>
         </template>
       </div>
     </div>

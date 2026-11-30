@@ -8,10 +8,13 @@ import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 import { computed } from 'vue'
 
-const props = withDefaults(defineProps<{
-  source: string
-  inline?: boolean
-}>(), { inline: false })
+const props = withDefaults(
+  defineProps<{
+    source: string
+    inline?: boolean
+  }>(),
+  { inline: false }
+)
 
 const markdown = new MarkdownIt({
   html: false,
@@ -19,9 +22,11 @@ const markdown = new MarkdownIt({
   breaks: true
 })
 
-const rendered = computed(() => DOMPurify.sanitize(
-  props.inline ? markdown.renderInline(props.source || '') : markdown.render(props.source || '')
-))
+const rendered = computed(() =>
+  DOMPurify.sanitize(
+    props.inline ? markdown.renderInline(props.source || '') : markdown.render(props.source || '')
+  )
+)
 </script>
 
 <style scoped>

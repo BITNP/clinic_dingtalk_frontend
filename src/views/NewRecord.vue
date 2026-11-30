@@ -163,5 +163,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.form-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.form-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
 </style>

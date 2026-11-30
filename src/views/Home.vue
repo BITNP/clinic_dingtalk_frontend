@@ -27,8 +27,8 @@
 
     <br />
 
-    <div class="weui-panel weui-panel_access">
-      <div class="weui-panel__hd">当前预约</div>
+    <div class="weui-panel weui-panel_access" v-show="buttonDisabled">
+      <!-- <div class="weui-panel__hd">当前预约</div> -->
       <div class="home-message">
         <p v-if="tickets.workingLoading">正在加载预约…</p>
         <template v-else-if="!tickets.workingLoaded">
@@ -36,6 +36,37 @@
           <VuxButton @click="tickets.refreshWorking()">重试</VuxButton>
         </template>
         <template v-else-if="tickets.working">
+        <div class="weui-form-preview__hd">
+          <label class="weui-form-preview__label">预约状态</label>
+          <em class="weui-form-preview__value">{{ statusLabel(tickets.working.status) }}</em>
+        </div>
+        <div class="weui-form-preview__bd">
+          <div class="weui-form-preview__item">
+            <label class="weui-form-preview__label">预约单号</label>
+            <span class="weui-form-preview__value">{{ formatTicketNo(tickets.working.url) }}</span>
+          </div>
+          <div class="weui-form-preview__item">
+            <label class="weui-form-preview__label">预约日期</label>
+            <span class="weui-form-preview__value">{{ tickets.working.appointment_time }}</span>
+          </div>
+          <div class="weui-form-preview__item">
+            <label class="weui-form-preview__label">服务时间</label>
+            <span class="weui-form-preview__value">{{ serviceTime }}</span>
+          </div>
+          <div class="weui-form-preview__item">
+            <label class="weui-form-preview__label">校区</label>
+            <span class="weui-form-preview__value">{{ campusName }}</span>
+          </div>
+          <div class="weui-form-preview__item">
+            <label class="weui-form-preview__label">诊室</label>
+            <span class="weui-form-preview__value">{{ tickets.working.campus }}</span>
+          </div>
+          <div class="weui-form-preview__item">
+            <label class="weui-form-preview__label">地址</label>
+            <span class="weui-form-preview__value">{{ room?.address || '暂无地址信息' }}</span>
+          </div>
+        </div>
+        <!--
           <p>预约单号：{{ formatTicketNo(tickets.working.url) }}</p>
           <p>状态：{{ statusLabel(tickets.working.status) }}</p>
           <p>预约日期：{{ tickets.working.appointment_time }}</p>
@@ -43,7 +74,10 @@
           <p>校区：{{ campusName }}</p>
           <p>诊室：{{ tickets.working.campus }}</p>
           <p>地址：{{ room?.address || '暂无地址信息' }}</p>
+        -->
           <VuxButton type="primary" @click="viewWorking">查看当前预约</VuxButton>
+
+          <!-- <RecordPreview :record="tickets.working" /> -->
         </template>
         <template v-else-if="tickets.createUncertain">
           <p>上次提交结果尚未确认，请重新查询预约状态。若暂未查到，请稍后再确认，避免重复预约。</p>
@@ -54,10 +88,13 @@
           </template>
         </template>
         <template v-else>
-          <p>暂无未完成预约</p>
+          <p>暂无预约</p>
           <VuxButton type="primary" @click="router.push({ name: 'calendar' })">新建预约</VuxButton>
         </template>
       </div>
+    </div>
+    <div style="position: fixed; bottom: 0; left: 0; right: 0; margin: 10px;">
+      <VuxButton type="primary" :disabled="buttonDisabled" @click="router.push({ name: 'calendar' })">新建预约</VuxButton>
     </div>
 
     <VuxPopup v-model:show="showpopup" position="right" width="100%">
@@ -102,6 +139,7 @@ import { useRouter } from 'vue-router'
 
 import type { Announcement } from '@/api/types'
 import MarkdownContent from '@/components/MarkdownContent.vue'
+import RecordPreview from '@/components/RecordPreview.vue'
 import VuxButton from '@/components/ui/VuxButton.vue'
 import VuxPopup from '@/components/ui/VuxPopup.vue'
 import { announcementTagLabel } from '@/domain/announcement'
@@ -122,6 +160,7 @@ watch(selected, (value) => { if (!value) showpopup.value = false })
 const orderedAnnouncements = computed(() =>
   [...catalog.announcements].sort((a, b) => a.priority - b.priority)
 )
+
 const room = computed(() => catalog.rooms.find((item) => item.name === tickets.working?.campus))
 const campusName = computed(() => catalog.campuses.find((item) => item.id === room.value?.campus_id)?.name || '暂无校区信息')
 const serviceTime = computed(() => {
@@ -132,6 +171,8 @@ const serviceTime = computed(() => {
 async function loadAnnouncements(): Promise<void> {
   await catalog.loadAnnouncements()
 }
+
+const buttonDisabled = computed(() => tickets.workingLoading || !tickets.workingLoaded || !!tickets.working || tickets.createUncertain)
 
 function viewWorking(): void { void router.push({ name: 'records' }) }
 
@@ -153,6 +194,12 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.home-message { padding: 14px; line-height: 1.8; }
-.home-message .weui-btn { margin-top: 12px; }
+.home-message {
+  padding: 14px;
+  line-height: 1.8;
+}
+
+.home-message .weui-btn {
+  margin-top: 12px;
+}
 </style>

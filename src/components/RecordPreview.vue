@@ -110,8 +110,12 @@ const items = computed(() => buildPreviewItems(props.record))
 const canEdit = computed(() => isEditableStatus(props.record.status))
 const isTerminal = computed(() => terminalInfo(status.value) !== null)
 
-const line1Done = computed(() => ['confirmed', 'arrived', 'in_progress', 'completed'].includes(status.value))
-const line1Tip = computed(() => status.value === 'pending' ? '正在审核' : '')
+const line1Done = computed(() =>
+  ['confirmed', 'arrived', 'in_progress', 'completed'].includes(status.value)
+)
+const line1Tip = computed(() =>
+  status.value === 'pending' ? '正在审核' : ''
+)
 const state2Done = computed(() =>
   ['confirmed', 'arrived', 'in_progress', 'completed'].includes(status.value)
 )

@@ -93,5 +93,8 @@ onMounted(() => { void loadMore() })
 </script>
 
 <style scoped>
-.message { margin: 16px; color: #666; }
+.message {
+  margin: 16px;
+  color: #666;
+}
 </style>

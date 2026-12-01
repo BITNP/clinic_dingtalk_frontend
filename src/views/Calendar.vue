@@ -84,6 +84,8 @@ async function next(): Promise<void> {
   const date = day.value
   const id = campusId.value!
   try {
+    const ban = await tickets.refreshBanStatus(id, true)
+    if (version !== selectionVersion || ban?.banned) return
     if (!await catalog.reloadLocations()) throw new Error('无法刷新服务日期')
     if (version !== selectionVersion) return
     const response = await endpoints.recommendRoom(id, date)

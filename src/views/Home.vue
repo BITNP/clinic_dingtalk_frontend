@@ -98,7 +98,7 @@
     </div>
 
     <div v-if="!buttonDisabled" class="home-actions">
-      <VuxButton type="primary" @click="router.push({ name: 'calendar' })">新建预约</VuxButton>
+      <VuxButton type="primary" @click="startBooking">新建预约</VuxButton>
     </div>
 
     <VuxPopup v-model:show="showpopup" position="right" width="100%">
@@ -190,6 +190,14 @@ const buttonDisabled = computed(
 
 function viewWorking(): void {
   void router.push({ name: 'records' })
+}
+
+function startBooking(): void {
+  if (tickets.banStatus?.banned && tickets.banStatus.scope === 'global') {
+    tickets.openBanDialog()
+    return
+  }
+  void router.push({ name: 'calendar' })
 }
 
 function tagLabel(tag: string): string {

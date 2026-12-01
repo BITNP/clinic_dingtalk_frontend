@@ -34,12 +34,14 @@
       mask
     />
     <VuxLoading :show="ui.loading" text="正在努力加载" />
+    <BanDialog />
   </div>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 
+import BanDialog from '@/components/BanDialog.vue'
 import VuxButton from '@/components/ui/VuxButton.vue'
 import VuxLoading from '@/components/ui/VuxLoading.vue'
 import VuxToast from '@/components/ui/VuxToast.vue'
@@ -67,7 +69,11 @@ async function boot(): Promise<void> {
   const ok = await session.ensure()
   if (!ok) return
   void sync.start()
-  await Promise.allSettled([catalog.ensure(), tickets.refreshWorking()])
+  await Promise.allSettled([
+    catalog.ensure(),
+    tickets.refreshWorking(),
+    tickets.refreshBanStatus(undefined, true)
+  ])
 }
 
 async function retry(): Promise<void> {

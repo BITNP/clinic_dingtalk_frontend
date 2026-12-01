@@ -42,7 +42,9 @@ describe('BanDialog', () => {
       }
     })
 
+    expect(wrapper.find('.announcement-dialog').exists()).toBe(true)
     expect(wrapper.text()).toContain('预约受限提示')
+    expect(wrapper.text()).toContain('已被限制预约')
     expect(wrapper.text()).toContain('良乡校区')
     expect(wrapper.text()).toContain('多次爽约')
     expect(wrapper.text()).toContain('1小时30分钟')

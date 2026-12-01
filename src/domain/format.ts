@@ -64,3 +64,19 @@ export function formatWeekday(value?: string | null): string {
     weekday: 'short'
   }).format(date)
 }
+
+export function formatRemainingDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '已到期'
+  if (seconds < 60) return '不足1分钟'
+
+  const totalMinutes = Math.ceil(seconds / 60)
+  const days = Math.floor(totalMinutes / (24 * 60))
+  const hours = Math.floor((totalMinutes % (24 * 60)) / 60)
+  const minutes = totalMinutes % 60
+
+  const parts: string[] = []
+  if (days > 0) parts.push(`${days}天`)
+  if (hours > 0) parts.push(`${hours}小时`)
+  if (minutes > 0) parts.push(`${minutes}分钟`)
+  return parts.join('')
+}

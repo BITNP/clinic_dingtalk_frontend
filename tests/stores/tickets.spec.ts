@@ -6,6 +6,7 @@ import type { Page, Ticket, TicketDraft } from '@/api/types'
 vi.mock('@/api/endpoints', () => ({
   endpoints: {
     getWorkingTicket: vi.fn(),
+    getBanStatus: vi.fn(),
     getFinishedTickets: vi.fn(),
     createTicket: vi.fn(),
     updateTicket: vi.fn(),
@@ -168,5 +169,43 @@ describe('ticket mutations', () => {
 
     expect(await store.deleteTicket(store.working as Ticket)).toBe(true)
     expect(store.working).toBeNull()
+  })
+
+  it('refreshes ban status and controls ban dialog visibility', async () => {
+    vi.mocked(endpoints.getBanStatus).mockResolvedValueOnce({
+      banned: true,
+      remaining_seconds: 7200,
+      expirate_at: '2026-12-03T12:00:00Z',
+      reason: '未按时到诊',
+      scope: 'global',
+      campus_id: null
+    })
+
+    const store = useTicketsStore()
+    const status = await store.refreshBanStatus(undefined, true)
+
+    expect(status?.banned).toBe(true)
+    expect(store.isBanned).toBe(true)
+    expect(store.banDialogOpen).toBe(true)
+
+    store.dismissBanDialog()
+    expect(store.banDialogOpen).toBe(false)
+
+    store.openBanDialog()
+    expect(store.banDialogOpen).toBe(true)
+
+    vi.mocked(endpoints.getBanStatus).mockResolvedValueOnce({
+      banned: false,
+      remaining_seconds: 0,
+      expirate_at: null,
+      reason: '',
+      scope: null,
+      campus_id: null
+    })
+
+    await store.refreshBanStatus(1, true)
+    expect(endpoints.getBanStatus).toHaveBeenLastCalledWith(1)
+    expect(store.isBanned).toBe(false)
+    expect(store.banDialogOpen).toBe(false)
   })
 })

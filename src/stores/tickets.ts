@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 import { endpoints } from '@/api/endpoints'
 import { errorMessage, toApiError } from '@/api/errors'
-import type { Ticket, TicketDraft } from '@/api/types'
+import type { BanStatus, Ticket, TicketDraft } from '@/api/types'
 import { draftToCreateBody, draftToUpdateBody, parseTicketId } from '@/domain/ticket'
 
 import { useUiStore } from './ui'
@@ -27,11 +27,42 @@ export const useTicketsStore = defineStore('tickets', () => {
   const createUncertain = ref(false)
   const uncertainChecked = ref(false)
   const lastCreated = ref<Ticket | null>(null)
+  const banStatus = ref<BanStatus | null>(null)
+  const banDialogOpen = ref(false)
   let workingVersion = 0
+  let banVersion = 0
   let recordsSwap: ((isCurrent: () => boolean) => Promise<void>) | null = null
 
   const hasWorking = computed(() => Boolean(working.value))
   const hasMoreFinished = computed(() => finished.value.length < finishedTotal.value)
+  const isBanned = computed(() => Boolean(banStatus.value?.banned))
+
+  async function refreshBanStatus(campusId?: number, openIfBanned = false): Promise<BanStatus | null> {
+    const version = ++banVersion
+    try {
+      const status = await endpoints.getBanStatus(campusId)
+      if (version !== banVersion) return null
+      banStatus.value = status
+      if (openIfBanned && status.banned) {
+        banDialogOpen.value = true
+      } else if (!status.banned) {
+        banDialogOpen.value = false
+      }
+      return status
+    } catch {
+      return null
+    }
+  }
+
+  function openBanDialog(): void {
+    if (banStatus.value?.banned) {
+      banDialogOpen.value = true
+    }
+  }
+
+  function dismissBanDialog(): void {
+    banDialogOpen.value = false
+  }
 
   let workingRequest: Promise<boolean> | null = null
   let workingRequestVersion = 0
@@ -214,8 +245,14 @@ export const useTicketsStore = defineStore('tickets', () => {
     createUncertain,
     uncertainChecked,
     lastCreated,
+    banStatus,
+    banDialogOpen,
+    isBanned,
     hasWorking,
     hasMoreFinished,
+    refreshBanStatus,
+    openBanDialog,
+    dismissBanDialog,
     refreshWorking,
     swapWorking,
     registerRecordsSwap,

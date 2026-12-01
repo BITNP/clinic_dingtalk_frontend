@@ -138,3 +138,14 @@ export interface ServiceDateQuery extends ListQuery {
   from?: string
   to?: string
 }
+
+export type BanScope = 'global' | 'campus'
+
+export interface BanStatus {
+  banned: boolean
+  remaining_seconds: number
+  expirate_at: string | null
+  reason: string
+  scope: BanScope | null
+  campus_id: number | null
+}

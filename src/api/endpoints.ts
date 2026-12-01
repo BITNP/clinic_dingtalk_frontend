@@ -2,6 +2,7 @@ import { api } from './client'
 import type {
   Announcement,
   AnnouncementQuery,
+  BanStatus,
   Campus,
   CampusRooms,
   CreateTicketBody,
@@ -52,6 +53,14 @@ export const endpoints = {
 
   getWorkingTicket(): Promise<WorkingTicketResponse> {
     return api.get<WorkingTicketResponse>('/tickets/working').then((response) => response.data)
+  },
+
+  getBanStatus(campusId?: number): Promise<BanStatus> {
+    return api
+      .get<BanStatus>('/tickets/ban-status', {
+        params: campusId !== undefined ? { campus_id: campusId } : undefined
+      })
+      .then((response) => response.data)
   },
 
   listTickets(page = 1, pageSize = 20): Promise<Page<Ticket>> {

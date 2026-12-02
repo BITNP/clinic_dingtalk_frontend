@@ -76,14 +76,14 @@ export function createProxySim(config: ProxySimConfig = defaultConfig()) {
     }
 
     // Buffer the request body for POST/PUT/PATCH.
-    const chunks: Buffer[] = []
+    const chunks: Uint8Array[] = []
     for await (const chunk of req) {
       chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
     }
     const rawBody = Buffer.concat(chunks)
 
     // Inject "user" into the JSON body (mirrors Program.cs).
-    let body: Buffer = rawBody
+    let body: Buffer<ArrayBuffer> = rawBody
     const contentType = headerValue(req.headers['content-type'])
     const method = req.method || 'GET'
     if (

@@ -7,7 +7,7 @@
 | 层 | 选择 |
 | --- | --- |
 | 框架 | Vue 3 |
-| 构建 | Vite 5 |
+| 构建 | Vite 8 |
 | 语言 | TypeScript（严格模式） |
 | 状态 | Pinia |
 | 路由 | Vue Router 4（hash 模式） |
@@ -41,7 +41,7 @@
 
 ## 环境要求
 
-- Node.js **>= 20**（见 `.nvmrc`）
+- Node.js **22.18+ 或 24.12+**（见 `.nvmrc` 与 `package.json`）
 - npm
 - 本地运行时需要 `clinic-backend` 监听 `127.0.0.1:8080`（或通过 `CLINIC_BACKEND` 指定）
 

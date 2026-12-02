@@ -5,7 +5,7 @@ import legacy from '@vitejs/plugin-legacy'
 import { visualizer } from 'rollup-plugin-visualizer'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
-import { createProxySim } from './server/proxySim'
+import { createProxySim } from './server/proxySim.ts'
 
 function proxySimPlugin(env: Record<string, string>): Plugin {
   const proxy = createProxySim({

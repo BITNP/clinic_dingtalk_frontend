@@ -51,9 +51,9 @@
 
       <section v-if="campusId !== null" class="booking-section">
         <h2 class="booking-section__title">诊室</h2>
-        <div v-if="selected?.services.length" class="service-card" role="radiogroup" aria-label="选择诊室">
+        <div v-if="selectedCampus?.services.length" class="service-card" role="radiogroup" aria-label="选择诊室">
           <label
-            v-for="service in selected.services"
+            v-for="service in selectedCampus.services"
             :key="service.id"
             class="service-option"
             :class="{
@@ -79,8 +79,8 @@
 
     <p v-else class="booking-hint">请选择一个日期，查看可预约的校区和诊室</p>
 
-    <div class="booking-error">
-      <p v-if="selectionError" class="booking-error" role="alert">{{ selectionError }}</p>
+    <div class="booking-footer">
+      <p v-if="selectionError" class="booking-footer" role="alert">{{ selectionError }}</p>
       <VuxButton v-if="selectionError" @click="next">重试</VuxButton>
       <VuxButton
         v-if="!tickets.workingLoaded && !tickets.workingLoading"
@@ -135,9 +135,9 @@ const campusSummaries = computed(() => catalog.campuses.map((campus) =>
     remaining: 0
   }
 ))
-const selected = computed(() => campusOptions.value.find((item) => item.campus.id === campusId.value))
+const selectedCampus = computed(() => campusOptions.value.find((item) => item.campus.id === campusId.value))
 const selectedRoom = computed(() =>
-  selected.value?.services.find((service) => service.room_id === roomId.value)
+  selectedCampus.value?.services.find((service) => service.room_id === roomId.value)
 )
 const activeCampusIndex = computed(() => Math.max(0, campusSummaries.value.findIndex((item) => item.campus.id === campusId.value)))
 const thumbStyle = computed<Record<string, string>>(() => {
@@ -152,9 +152,9 @@ const buttonText = computed(() => {
   if (tickets.createUncertain) return '请先确认预约状态'
   if (selectionError.value) return '获取诊室失败'
   if (!day.value) return '请选择日期'
-  if (!selected.value) return '请选择校区'
-  if (!selected.value.services.length) return '该校区当天无服务'
-  if (!selected.value.remaining) return '该校区已约满'
+  if (!selectedCampus.value) return '请选择校区'
+  if (!selectedCampus.value.services.length) return '该校区当天无服务'
+  if (!selectedCampus.value.remaining) return '该校区已约满'
   if (roomId.value === null) return '请选择诊室'
   if (!selectedRoom.value?.remaining) return '该诊室已约满'
   if (!tickets.workingLoaded || tickets.workingLoading) return '正在获取预约状态…'
@@ -168,8 +168,8 @@ const buttonDisabled = computed(() =>
   catalog.loading ||
   !!catalog.error ||
   !day.value ||
-  !selected.value ||
-  !selected.value.remaining ||
+  !selectedCampus.value ||
+  !selectedCampus.value.remaining ||
   roomId.value === null ||
   !selectedRoom.value?.remaining ||
   !tickets.workingLoaded ||
@@ -193,20 +193,20 @@ watch(roomId, () => {
   selectionError.value = ''
 })
 watch(
-  () => selected.value?.services.map((service) => `${service.room_id}:${service.remaining}`).join('|'),
+  () => selectedCampus.value?.services.map((service) => `${service.room_id}:${service.remaining}`).join('|'),
   syncRoomSelection
 )
 
 function syncRoomSelection(): void {
   // Keep the user's choice stable while a booking request is in flight.
   if (selecting.value) return
-  const services = selected.value?.services ?? []
+  const services = selectedCampus.value?.services ?? []
   if (services.some((service) => service.room_id === roomId.value && service.remaining > 0)) return
   roomId.value = services.find((service) => service.remaining > 0)?.room_id ?? null
 }
 
 async function next(): Promise<void> {
-  if (selecting.value || tickets.createUncertain || !day.value || !selected.value ||
+  if (selecting.value || tickets.createUncertain || !day.value || !selectedCampus.value ||
     roomId.value === null || !selectedRoom.value?.remaining || tickets.hasWorking || !tickets.workingLoaded) return
   selectionError.value = ''
   selecting.value = true
@@ -403,7 +403,7 @@ onMounted(() => { void catalog.ensure() })
   background: #078640;
 }
 
-.booking-error {
+.booking-footer {
   position: fixed;
   left: 0;
   bottom: 0;
@@ -416,7 +416,7 @@ onMounted(() => { void catalog.ensure() })
   backdrop-filter: blur(6px);
 }
 
-.booking-error {
+.booking-footer {
   margin-bottom: 8px;
   color: #b42318;
   font-size: 13px;

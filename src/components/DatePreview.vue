@@ -1,37 +1,15 @@
 <template>
-  <div class="weui-panel weui-panel_access" style="padding: 5px;">
-    <div class="container" style="justify-content: space-between;">
-      <div class="container-left">{{ date.room?.name || '' }}</div>
-      <!-- <div class="container-center"></div> -->
-      <div class="container-right">{{ date.room?.address || '' }}</div>
+  <div class="date-preview">
+    <div class="date-preview__body">
+      <span class="date-preview__name">{{ date.room?.name || '未知诊室' }}</span>
+      <span class="date-preview__meta">
+        {{ date.startLabel }} - {{ date.endLabel }} · 剩余 {{ date.remaining }}
+        <template v-if="date.room?.address"> · {{ date.room.address }}</template>
+      </span>
     </div>
-
-    <div class="weui-panel__bd">
-      <div class="vux-card-content">
-        <div class="card-flex card-content01">
-          <div class="vux-1px-r">
-            <span>{{ date.capacity }}</span>
-            <br />容量
-          </div>
-          <div class="vux-1px-r">
-            <span>{{ date.count }}</span>
-            <br />已预约
-          </div>
-          <div class="vux-1px-r">
-            <span>{{ date.remaining }}</span>
-            <br />剩余
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="weui-panel__ft"></div>
-
-    <div class="container" style="justify-content: space-between;">
-      <div class="container-left">营业时间</div>
-      <!-- <div class="container-center"></div> -->
-      <div class="container-right">{{ date.startLabel }} - {{ date.endLabel }}</div>
-    </div>
+    <span class="date-preview__count" :class="{ 'is-full': !date.remaining }">
+      {{ date.count }}/{{ date.capacity }}
+    </span>
   </div>
 </template>
 
@@ -42,3 +20,45 @@ defineProps<{
   date: ServiceDateWithRoom
 }>()
 </script>
+
+<style scoped>
+.date-preview {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.date-preview__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.date-preview__name {
+  color: #333;
+  font-size: 16px;
+}
+
+.date-preview__meta {
+  overflow: hidden;
+  color: #999;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date-preview__count {
+  flex: none;
+  color: #078640;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-preview__count.is-full {
+  color: #bbb;
+}
+</style>
